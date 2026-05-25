@@ -1,1 +1,5 @@
-"""Shared generation utilities used by the MedLoCoMo release package."""
+"""Open-answer evaluation pipeline."""
+
+from .pipeline import EvaluationPipeline, normalize_benchmark
+
+__all__ = ["EvaluationPipeline", "normalize_benchmark"]
