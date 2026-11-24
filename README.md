@@ -1,5 +1,7 @@
 # MedLoCoMo: A Long-Context Multi-Session Medical Dialogue Benchmark for Large Language Models
 
+[Read the paper on arXiv](https://arxiv.org/abs/2607.22566)
+
 ![MedLoCoMo pipeline overview](pipeline.png)
 
 [Open the pipeline PDF](pipeline.pdf)
