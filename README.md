@@ -2,10 +2,6 @@
 
 [Read the paper on arXiv](https://arxiv.org/abs/2607.22566)
 
-![MedLoCoMo pipeline overview](pipeline.png)
-
-[Open the pipeline PDF](pipeline.pdf)
-
 MedLoCoMo generates long-context, multi-session medical dialogue benchmark samples from MIMIC-IV v3.1 and MIMIC-IV-Note v2.2.
 
 - One patient = one MedLoCoMo sample
@@ -22,7 +18,11 @@ Admissions without discharge notes are skipped. Re-running the same patient repl
 
 The core benchmark artifacts for each patient are `combined_conversation.json`, the full chronological multi-session dialogue, and `benchmark_qa.json`, the final QA set paired with that dialogue.
 
-The released benchmark data is included in this repository under `MedLoCoMo/`.
+## Data access
+
+This repository distributes the generation code. We withdrew the patient-level files from the current GitHub release. Admission packets contain source discharge and radiology text, and prompt records embed those packets. Generated dialogues, summaries, QA, and evidence are also MIMIC-derived.
+
+For local generation, obtain credentialed access to both [MIMIC-IV v3.1](https://physionet.org/content/mimiciv/3.1/) and [MIMIC-IV-Note v2.2](https://physionet.org/content/mimic-iv-note/2.2/). These links provide the source datasets. Any release of the derived MedLoCoMo benchmark will be through credentialed PhysioNet access under the source data use agreement. See [PhysioNet's guidance on MIMIC-derived datasets](https://physionet.org/news/post/mimic-derived-datasets-models/).
 
 ## Install
 
@@ -47,45 +47,33 @@ data/
 
 ## Commands
 
-Generate the MedLoCoMo dialogue artifacts for one patient:
+Run generation in an environment authorized for both source datasets. The model receives note text during generation. The examples use a local vLLM endpoint in that environment.
 
-```bash
-export OPENAI_API_KEY="YOUR_KEY"
-python main.py generate-patient --subject-id 10000032 --output-root MedLoCoMo
-```
-
-Override dataset, model, or output paths:
-
-```bash
-python main.py generate-patient \
-  --mimiciv-dir /path/to/mimic-iv \
-  --mimiciv-note-dir /path/to/mimic-iv-notes \
-  --output-root MedLoCoMo \
-  --subject-id 10000032 \
-  --model gpt-5.2
-```
-
-Generate QA for one patient after the dialogue artifacts exist:
-
-```bash
-python main.py generate-qa \
-  --subject-id 10000032 \
-  --output-root MedLoCoMo \
-  --model gpt-5.2
-```
-
-Generate dialogue and QA artifacts together:
+Set `SUBJECT_ID` to a subject from your authorized local data and `MODEL` to the name served by the local endpoint. Generate one patient's dialogues and QA together with:
 
 ```bash
 python main.py generate-all \
-  --subject-id 10000032 \
-  --output-root MedLoCoMo \
-  --model gpt-5.2
+  --subject-id "${SUBJECT_ID:?Set SUBJECT_ID}" \
+  --provider vllm --base-url http://127.0.0.1:8000/v1 \
+  --model "${MODEL:?Set MODEL}" --output-root MedLoCoMo
 ```
+
+To run the stages separately:
+
+```bash
+python main.py generate-patient --subject-id "${SUBJECT_ID:?Set SUBJECT_ID}" \
+  --provider vllm --model "${MODEL:?Set MODEL}" --base-url http://127.0.0.1:8000/v1 --output-root MedLoCoMo
+python main.py generate-qa --subject-id "${SUBJECT_ID:?Set SUBJECT_ID}" \
+  --provider vllm --model "${MODEL:?Set MODEL}" --base-url http://127.0.0.1:8000/v1 --output-root MedLoCoMo
+```
+
+For source data stored elsewhere, pass `--mimiciv-dir` and `--mimiciv-note-dir` to `generate-patient` or `generate-all`.
 
 `generate-qa` requires that every admission folder already contains both `conversation.json` and `summary.json`.
 
-## MedLoCoMo Benchmark Layout
+## Locally generated benchmark files
+
+Keep the entire output directory, including temporary files and logs, in your authorized environment.
 
 ```text
 MedLoCoMo/
